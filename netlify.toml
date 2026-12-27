@@ -17,6 +17,8 @@
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    # This copy is for the class: search engines list the public one (SITE in app/layout.tsx) instead.
+    X-Robots-Tag = "noindex"
 
 # Next puts a content hash (or the build id) in every name under here, so they never change.
 [[headers]]

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import type { Deck } from "@/lib/apkg";
 import { unpackLink } from "@/lib/share";
-import { createDeck, deleteDeck, editDeck, importFile, listDecks, loadFolders, loadSettings, saveDeck, saveFolders, saveSettings, syncBuiltIn, updateDeck, type Settings } from "@/lib/store";
+import { addSample, createDeck, deleteDeck, editDeck, importFile, listDecks, loadFolders, loadSettings, saveDeck, saveFolders, saveSettings, syncBuiltIn, updateDeck, type Settings } from "@/lib/store";
 import Browse from "./deck/browse";
 import DeckPage from "./deck/deck-page";
 import Review from "./study/review";
@@ -18,11 +18,13 @@ import { FolderPage } from "./home/folder-page";
 import { Greeting } from "./home/greeting";
 import { SettingsPanel } from "./home/settings";
 import { SharedDeck } from "./home/shared-deck";
-import { Pipette, Quiet } from "./illustrations/scenes";
+import { Pipette, Quiet, Rack } from "./illustrations/scenes";
 import { Dialog } from "./ui/dialog";
 import { Mark, Wordmark } from "./ui/logo";
 // Last: it adjusts what the styles above set.
 import "./home/home.css";
+
+const NOTE = "Write your own deck, or import one from Anki (.apkg) or a classmate. Everything you add is private: decks and progress stay on this device.";
 
 // The open deck and mode live in the URL (?deck=id&mode=study) so the browser's Back button works.
 const subscribe = (cb: () => void) => {
@@ -85,7 +87,7 @@ export default function App() {
         setSettings(loadSettings());
         setFolderColors(loadFolders());
         if (have.length) setDecks(have);
-        return syncBuiltIn(have);
+        return syncBuiltIn(have).then(addSample);
       })
       .then((all) => live && setDecks(all))
       .catch((e: Error) => live && setError(e.message || "Could not load your decks. Reload the page to try again."));
@@ -373,7 +375,17 @@ export default function App() {
         {loading}
       </ul>
 
-      <p className="shelf-note">Write your own deck, or import one from Anki (.apkg) or a classmate. Decks and progress stay on this device.</p>
+      {decks && !decks.length && !folders.length && !reading ? (
+        // Nothing on the shelf yet: the same scene and button as an empty folder.
+        <section className="folder-empty">
+          <Quiet art={<Rack />}>{NOTE}</Quiet>
+          <button className="btn btn-ink" aria-haspopup="dialog" onClick={() => setAddingDeck(true)}>
+            Add deck
+          </button>
+        </section>
+      ) : (
+        <p className="shelf-note">{NOTE}</p>
+      )}
     </main>
   );
 }

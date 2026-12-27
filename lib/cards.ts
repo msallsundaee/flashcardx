@@ -98,6 +98,19 @@ export function ownCard(typed: NonNullable<Card["own"]>, id = `own-${Date.now()}
   return { ...card, quiz: { prompt: card.front, options, answers: [options[at].key], extra: "", source: "Your card" } };
 }
 
+// What a first visit finds, so the app shows how it works. Typed like the user's own cards: question, answer, then any wrong choices.
+const SAMPLE = [
+  ["What is the powerhouse of the cell?", "Mitochondria", "Nucleus", "Ribosome", "Golgi apparatus"],
+  ["How many bones are in the adult human body?", "206", "186", "212", "300"],
+  ["Which planet is closest to the Sun?", "Mercury", "Venus", "Earth", "Mars"],
+  ["What is the chemical symbol for sodium?", "Na", "S", "So", "N"],
+  ["What is the normal pH range of human arterial blood?", "7.35 to 7.45"],
+  ["What does spaced repetition mean?", "Reviewing a card at growing intervals, shortly before you would forget it."],
+  ["After you answer a card, which rating brings it back soonest?", "Again", "Hard", "Good", "Easy"],
+  ["This is a flip card. Think of the answer, then tap Show answer.", "That is all there is to it. Now rate how well you knew it."],
+];
+export const sampleCards = () => SAMPLE.map(([q, a, ...others], i) => ownCard({ q, a, others }, `sample-${i}`));
+
 /** Band colours for a deck. Dark enough for white text, and none of the four that mean new, learning, review or wrong. */
 export const DECK_COLORS: Record<string, string> = {
   Black: "#1d1d1f",

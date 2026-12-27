@@ -1,6 +1,6 @@
 // Decks (cards + images) live in IndexedDB; review progress is small and lives in localStorage.
 import { cleanHtml, readApkg, type Deck } from "./apkg";
-import type { Edits, Misses } from "./cards";
+import { sampleCards, type Edits, type Misses } from "./cards";
 import { unpackDeck } from "./share";
 import { pickNext, type Progress } from "./srs";
 
@@ -58,6 +58,16 @@ export async function syncBuiltIn(have: Deck[]): Promise<Deck[]> {
   }
   for (const gone of have.filter((d) => !out.includes(d) && !out.some((o) => o.id === d.id))) await deleteDeck(gone.id);
   return (await listDecks()).sort((a, b) => Number(b.builtIn) - Number(a.builtIn) || a.name.localeCompare(b.name));
+}
+
+/** A first visit with nothing to study gets one small deck, so the app shows how it works. It is the user's own: deleted, it stays gone. */
+export async function addSample(decks: Deck[]): Promise<Deck[]> {
+  if (localStorage.getItem("sample")) return decks;
+  write("sample", true);
+  if (decks.length) return decks;
+  const deck: Deck = { id: `up-${Date.now()}`, name: "Sample deck", cards: sampleCards(), builtIn: false };
+  await saveDeck(deck);
+  return [deck];
 }
 
 /** Change a deck as it is stored now, not as this tab last saw it: another tab may have added cards since. */

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addMiss, breakdown, isPositional, matches, missedToday, mostMissed, optionOrder, ownCard, plain, present, type Quiz } from "../lib/cards.ts";
+import { addMiss, breakdown, isPositional, matches, missedToday, mostMissed, optionOrder, ownCard, plain, present, sampleCards, type Quiz } from "../lib/cards.ts";
 
 const opts = (...texts: string[]) => texts.map((html, i) => ({ key: String.fromCharCode(97 + i), html }));
 const quiz = (answers: string[], ...texts: string[]): Quiz => ({ prompt: "q", options: opts(...texts), answers, extra: "", source: "" });
@@ -71,4 +71,14 @@ test("a typed card is a flip card, or multiple choice once it has wrong choices"
   const mc = ownCard({ q: "q", a: "right", others: ["w1", "right", "w1", "w2"] }, "x", () => 0.5);
   assert.deepEqual(mc.quiz?.options.map((o) => o.html), ["w1", "right", "w2"]);
   assert.deepEqual(mc.quiz?.answers, [mc.quiz?.options[1].key]);
+});
+
+test("the sample deck has both kinds of card, each with its answer", () => {
+  const cards = sampleCards();
+  assert.equal(new Set(cards.map((c) => c.id)).size, cards.length);
+  assert.ok(cards.some((c) => c.quiz) && cards.some((c) => !c.quiz));
+  for (const c of cards) {
+    assert.ok(c.front && c.back, c.id);
+    if (c.quiz) assert.equal(c.quiz.options.find((o) => o.key === c.quiz!.answers[0])?.html, c.back, c.id);
+  }
 });
