@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { Deck } from "@/lib/apkg";
 import { QUOTES } from "@/lib/quotes";
 import { today, type Settings } from "@/lib/store";
@@ -12,12 +12,22 @@ export function Greeting({ decks, settings }: { decks: Deck[] | null; settings: 
   const [now] = useState(() => {
     const hour = new Date().getHours();
     return {
-      greeting: hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening",
+      greeting: hour < 12 ? "Good morning!" : hour < 18 ? "Good afternoon!" : "Good evening!",
       total: (decks ?? []).reduce((n, deck) => n + today(deck, settings).total, 0),
-      quote: QUOTES[Math.floor(Math.random() * QUOTES.length)],
     };
   });
   const { total } = now;
+  // The quote keeps to two lines. Beside the fan on a phone the column is narrow, so one that needs a third
+  // gives way to the next, measured before anything is painted. If none fits, the last one tried stays.
+  const [at, setAt] = useState(() => Math.floor(Math.random() * QUOTES.length));
+  const quote = useRef<HTMLParagraphElement>(null);
+  const tried = useRef(0);
+  useLayoutEffect(() => {
+    const el = quote.current!;
+    const style = getComputedStyle(el);
+    const lines = (el.clientHeight - parseFloat(style.paddingTop)) / parseFloat(style.lineHeight);
+    if (lines > 2.5 && ++tried.current < QUOTES.length) setAt((i) => (i + 1) % QUOTES.length);
+  }, [at]);
 
   return (
     <section className="hello" aria-label="Today">
@@ -36,8 +46,8 @@ export function Greeting({ decks, settings }: { decks: Deck[] | null; settings: 
             "All done for today."
           )}
         </p>
-        <p className="hello-quote">
-          &ldquo;{now.quote[0]}&rdquo; <span>{now.quote[1]}</span>
+        <p className="hello-quote" ref={quote}>
+          &ldquo;{QUOTES[at][0]}&rdquo; <span>{QUOTES[at][1]}</span>
         </p>
         {/* Clips the hand at the panel's foot but lets it rise past the top edge. */}
         <div className="fan-wrap">
