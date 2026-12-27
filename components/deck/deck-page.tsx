@@ -162,6 +162,11 @@ export default function DeckPage({ deck, folders, onBack, onOpen, onEdit, onCard
             ) : (
               <Quiet art={last ? <Resting /> : <Blank />}>{last ? "Nothing due today. Come back tomorrow." : "No cards yet. Write the first one."}</Quiet>
             )}
+            {total === 0 && more === 0 && last > 0 && (
+              <button className="btn btn-ink" onClick={() => onOpen("mode=review&set=all")}>
+                Study again
+              </button>
+            )}
             {saved.unseen > counts.fresh && (
               <button
                 className="btn btn-line"

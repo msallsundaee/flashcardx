@@ -68,6 +68,12 @@ export function DeckLabel({ deck, index, settings, onOpen, onDelete }: { deck: D
           ) : (
             <Quiet art={deck.cards.length ? <Resting /> : <Blank />}>{deck.cards.length ? "Nothing due today. Come back tomorrow." : "No cards yet. Open the deck to write some."}</Quiet>
           )}
+          {/* Done for today: the deck can still be gone through for practice, which leaves the schedule alone. */}
+          {total === 0 && more === 0 && deck.cards.length > 0 && (
+            <button className="btn btn-ink" onClick={() => onOpen("mode=review&set=all")}>
+              Study again
+            </button>
+          )}
           <button className="btn btn-line" onClick={() => onOpen("")}>
             See progress
           </button>

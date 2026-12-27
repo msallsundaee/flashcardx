@@ -11,7 +11,7 @@ import { Spotless } from "../illustrations/scenes";
 import { Dialog } from "../ui/dialog";
 import { Finish } from "./finish";
 
-// Going back over missed or flagged cards. It never touches the review schedule; wrong answers still count as misses.
+// Going back over missed or flagged cards, or the whole deck once nothing is due. It never touches the review schedule; wrong answers still count as misses.
 type Props = { deck: Deck; params: URLSearchParams; onExit: () => void };
 
 const plainKey = (e: KeyboardEvent) => !typing(e) && !e.metaKey && !e.ctrlKey && !e.altKey;
@@ -102,14 +102,15 @@ function reviewCards(deck: Deck, params: URLSearchParams): Card[] {
   else if (set === "flagged") {
     const edits = loadEdits(deck.id);
     picked = ids.filter((id) => edits[id]?.flag);
-  } else picked = [];
+  } else if (set === "all") picked = ids;
+  else picked = [];
   const byId = new Map(deck.cards.map((c) => [c.id, c]));
   return picked.map((id) => byId.get(id)!);
 }
 
 function ReviewSet({ deck, params, onExit }: Props) {
   const set = params.get("set");
-  const label = set === "flagged" ? "Flagged" : "Missed";
+  const label = set === "flagged" ? "Flagged" : set === "all" ? "Practice" : "Missed";
   const [round, setRound] = useState(() => ({ n: 0, cards: reviewCards(deck, params) }));
   if (!round.cards.length) return <Nothing deck={deck} title={label} onExit={onExit} />;
   return <ReviewRun key={round.n} deck={deck} cards={round.cards} label={label} onExit={onExit} onAgain={(cards) => setRound({ n: round.n + 1, cards })} />;
