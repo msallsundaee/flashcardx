@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "rm -f public/decks/*.apkg && echo '[]' > public/decks/manifest.json && npm run build",
   "headers": [
     {
       "source": "/(.*)",
