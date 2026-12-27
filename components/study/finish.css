@@ -1,4 +1,4 @@
-/* The end of a session: no card, the flask stands on the shell itself. */
+/* The end of a session: no card, the pile stands on the shell itself. */
 .finish {
   flex: 1;
   display: flex;
@@ -8,7 +8,7 @@
   padding: 8px 0 max(20px, env(safe-area-inset-bottom));
   text-align: center;
 }
-.flask {
+.pile {
   width: min(78vw, 300px, 35dvh);
   overflow: visible;
 }
@@ -54,7 +54,7 @@
   min-height: 52px;
 }
 
-/* A phone on its side: the flask on the left, the words and buttons on the right. */
+/* A phone on its side: the pile on the left, the words and buttons on the right. */
 @media (orientation: landscape) and (max-height: 500px) {
   .finish {
     display: grid;
@@ -63,7 +63,7 @@
     column-gap: 48px;
     justify-items: center;
   }
-  .flask {
+  .pile {
     grid-row: 1 / span 4;
     align-self: center;
     width: 62dvh;

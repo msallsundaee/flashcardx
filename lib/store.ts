@@ -1,6 +1,6 @@
 // Decks (cards + images) live in IndexedDB; review progress is small and lives in localStorage.
 import { cleanHtml, readApkg, type Deck } from "./apkg";
-import { sampleCards, type Edits, type Misses } from "./cards";
+import { sampleDecks, type Edits, type Misses } from "./cards";
 import { unpackDeck } from "./share";
 import { pickNext, type Progress } from "./srs";
 
@@ -60,14 +60,14 @@ export async function syncBuiltIn(have: Deck[]): Promise<Deck[]> {
   return (await listDecks()).sort((a, b) => Number(b.builtIn) - Number(a.builtIn) || a.name.localeCompare(b.name));
 }
 
-/** A first visit with nothing to study gets one small deck, so the app shows how it works. It is the user's own: deleted, it stays gone. */
-export async function addSample(decks: Deck[]): Promise<Deck[]> {
-  if (localStorage.getItem("sample")) return decks;
+/** A first visit with nothing to study gets the sample decks, so the app shows how it works. They are the user's own: deleted, they stay gone. Null when none were added. */
+export async function addSamples(decks: Deck[]): Promise<Deck[] | null> {
+  if (localStorage.getItem("sample")) return null;
   write("sample", true);
-  if (decks.length) return decks;
-  const deck: Deck = { id: `up-${Date.now()}`, name: "Sample deck", cards: sampleCards(), builtIn: false };
-  await saveDeck(deck);
-  return [deck];
+  if (decks.length) return null;
+  const samples = sampleDecks();
+  for (const deck of samples) await saveDeck(deck);
+  return samples;
 }
 
 /** Change a deck as it is stored now, not as this tab last saw it: another tab may have added cards since. */

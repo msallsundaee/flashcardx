@@ -1,5 +1,5 @@
 // Pure helpers over cards: the user's own corrections, option shuffling, misses, and progress breakdown.
-import type { Card, Option } from "./apkg";
+import type { Card, Deck, Option } from "./apkg";
 import { startOfDay, type Progress } from "./srs.ts";
 
 export type Quiz = NonNullable<Card["quiz"]>;
@@ -98,18 +98,60 @@ export function ownCard(typed: NonNullable<Card["own"]>, id = `own-${Date.now()}
   return { ...card, quiz: { prompt: card.front, options, answers: [options[at].key], extra: "", source: "Your card" } };
 }
 
-// What a first visit finds, so the app shows how it works. Typed like the user's own cards: question, answer, then any wrong choices.
-const SAMPLE = [
-  ["What is the powerhouse of the cell?", "Mitochondria", "Nucleus", "Ribosome", "Golgi apparatus"],
-  ["How many bones are in the adult human body?", "206", "186", "212", "300"],
-  ["Which planet is closest to the Sun?", "Mercury", "Venus", "Earth", "Mars"],
-  ["What is the chemical symbol for sodium?", "Na", "S", "So", "N"],
-  ["What is the normal pH range of human arterial blood?", "7.35 to 7.45"],
-  ["What does spaced repetition mean?", "Reviewing a card at growing intervals, shortly before you would forget it."],
-  ["After you answer a card, which rating brings it back soonest?", "Again", "Hard", "Good", "Easy"],
-  ["This is a flip card. Think of the answer, then tap Show answer.", "That is all there is to it. Now rate how well you knew it."],
-];
-export const sampleCards = () => SAMPLE.map(([q, a, ...others], i) => ownCard({ q, a, others }, `sample-${i}`));
+// What a first visit finds, so the app shows how it works: a few short decks on different subjects.
+// Typed like the user's own cards: question, answer, then any wrong choices.
+const SAMPLES: Record<string, { color: string; cards: string[][] }> = {
+  Biology: {
+    color: "Forest",
+    cards: [
+      ["What is the powerhouse of the cell?", "Mitochondria", "Nucleus", "Ribosome", "Golgi apparatus"],
+      ["How many bones are in the adult human body?", "206", "186", "212", "300"],
+      ["What is the largest organ of the human body?", "Skin", "Liver", "Lungs", "Brain"],
+      ["Which molecule carries genetic information in cells?", "DNA", "ATP", "Glucose", "Haemoglobin"],
+      ["What is photosynthesis?", "The process plants use to turn light, water and carbon dioxide into sugar and oxygen."],
+    ],
+  },
+  Chemistry: {
+    color: "Purple",
+    cards: [
+      ["What is the chemical symbol for sodium?", "Na", "S", "So", "N"],
+      ["What is the chemical formula of water?", "H₂O", "CO₂", "O₂", "H₂O₂"],
+      ["Which is the lightest element?", "Hydrogen", "Helium", "Lithium", "Oxygen"],
+      ["What is the pH of pure water at 25 °C?", "7", "0", "1", "14"],
+      ["What does an element's atomic number tell you?", "The number of protons in each of its atoms."],
+    ],
+  },
+  Geography: {
+    color: "Teal",
+    cards: [
+      ["What is the capital of Australia?", "Canberra", "Sydney", "Melbourne", "Perth"],
+      ["Which is the largest ocean?", "Pacific Ocean", "Atlantic Ocean", "Indian Ocean", "Arctic Ocean"],
+      ["Which is the largest continent by area?", "Asia", "Africa", "North America", "Europe"],
+      ["What is the capital of Japan?", "Tokyo", "Kyoto", "Osaka", "Seoul"],
+      ["What is the highest mountain above sea level?", "Mount Everest, at about 8,849 metres."],
+    ],
+  },
+  Math: {
+    color: "Navy",
+    cards: [
+      ["What is 7 × 8?", "56", "54", "48", "64"],
+      ["What is the square root of 144?", "12", "14", "11", "24"],
+      ["What do the angles of a triangle add up to?", "180°", "90°", "270°", "360°"],
+      ["What is 15% of 200?", "30", "15", "20", "35"],
+      ["What is a prime number?", "A whole number greater than 1 that can only be divided evenly by 1 and itself."],
+    ],
+  },
+};
+export const SAMPLE_SUBJECTS = Object.entries(SAMPLES).map(([name, s]) => ({ name, color: s.color, cards: s.cards.length }));
+export const sampleDecks = (): Deck[] =>
+  Object.entries(SAMPLES).map(([subject, { color, cards }]) => ({
+    id: `sample-${subject.toLowerCase()}`,
+    name: `${subject} (sample)`,
+    color,
+    builtIn: false,
+    cards: cards.map(([q, a, ...others], i) => ownCard({ q, a, others }, `s${i}`)),
+  }));
+export const isSample = (deck: Deck) => deck.id.startsWith("sample-");
 
 /** Band colours for a deck. Dark enough for white text, and none of the four that mean new, learning, review or wrong. */
 export const DECK_COLORS: Record<string, string> = {

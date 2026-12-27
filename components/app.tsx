@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import type { Deck } from "@/lib/apkg";
+import { isSample } from "@/lib/cards";
 import { unpackLink } from "@/lib/share";
-import { addSample, createDeck, deleteDeck, editDeck, importFile, listDecks, loadFolders, loadSettings, saveDeck, saveFolders, saveSettings, syncBuiltIn, updateDeck, type Settings } from "@/lib/store";
+import { addSamples, createDeck, deleteDeck, editDeck, importFile, listDecks, loadFolders, loadSettings, saveDeck, saveFolders, saveSettings, syncBuiltIn, updateDeck, type Settings } from "@/lib/store";
 import Browse from "./deck/browse";
 import DeckPage from "./deck/deck-page";
 import Review from "./study/review";
@@ -18,7 +19,9 @@ import { FolderPage } from "./home/folder-page";
 import { Greeting } from "./home/greeting";
 import { SettingsPanel } from "./home/settings";
 import { SharedDeck } from "./home/shared-deck";
-import { Pipette, Quiet, Rack } from "./illustrations/scenes";
+import { Welcome } from "./home/welcome";
+import { Blank, Dealing, Quiet } from "./illustrations/scenes";
+import { Confirm } from "./ui/confirm";
 import { Dialog } from "./ui/dialog";
 import { Mark, Wordmark } from "./ui/logo";
 // Last: it adjusts what the styles above set.
@@ -58,6 +61,13 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [addingDeck, setAddingDeck] = useState(false);
+  // The first visit's pop-up about the sample decks, and the question before they are all removed.
+  const [welcome, setWelcome] = useState(false);
+  const [removingSamples, setRemovingSamples] = useState(false);
+  const removeSamples = async () => {
+    for (const deck of decks?.filter(isSample) ?? []) await deleteDeck(deck.id);
+    setDecks((all) => all?.filter((d) => !isSample(d)) ?? null);
+  };
   const [addingFolder, setAddingFolder] = useState(false);
   // The folder an import was asked for, kept while the file picker is open.
   const importInto = useRef("");
@@ -87,7 +97,11 @@ export default function App() {
         setSettings(loadSettings());
         setFolderColors(loadFolders());
         if (have.length) setDecks(have);
-        return syncBuiltIn(have).then(addSample);
+        return syncBuiltIn(have).then(async (all) => {
+          const samples = await addSamples(all);
+          if (samples && live) setWelcome(true);
+          return samples ?? all;
+        });
       })
       .then((all) => live && setDecks(all))
       .catch((e: Error) => live && setError(e.message || "Could not load your decks. Reload the page to try again."));
@@ -209,7 +223,7 @@ export default function App() {
         <span className="band-name">{reading ?? "Getting your decks ready"}</span>
       </div>
       <div className="deck-body">
-        <Quiet art={<Pipette />}>{reading ? "Reading the cards and images…" : "This takes a few seconds the first time."}</Quiet>
+        <Quiet art={<Dealing />}>{reading ? "Reading the cards and images…" : "This takes a few seconds the first time."}</Quiet>
       </div>
     </li>
   );
@@ -325,6 +339,29 @@ export default function App() {
       <Dialog open={showHelp} onClose={() => setShowHelp(false)} label="Help center">
         <Help onClose={() => setShowHelp(false)} />
       </Dialog>
+      {/* A deck that came as a link is answered first. */}
+      <Dialog open={welcome && !askShared} onClose={() => setWelcome(false)} label="Welcome to flashcardx">
+        <Welcome
+          onTry={() => setWelcome(false)}
+          onEmpty={() => {
+            setWelcome(false);
+            removeSamples();
+          }}
+        />
+      </Dialog>
+      <Dialog open={removingSamples} onClose={() => setRemovingSamples(false)} label="Remove the sample decks">
+        <Confirm
+          title="Remove the samples"
+          yes="Remove"
+          onNo={() => setRemovingSamples(false)}
+          onYes={() => {
+            setRemovingSamples(false);
+            removeSamples();
+          }}
+        >
+          Remove the sample decks? Their progress goes with them, and this cannot be undone. Your own decks stay.
+        </Confirm>
+      </Dialog>
       <Dialog open={askShared && !!decks} onClose={() => setAskShared(false)} label="Add this deck?">
         {shared && (
           <SharedDeck
@@ -376,15 +413,22 @@ export default function App() {
       </ul>
 
       {decks && !decks.length && !folders.length && !reading ? (
-        // Nothing on the shelf yet: the same scene and button as an empty folder.
-        <section className="folder-empty">
-          <Quiet art={<Rack />}>{NOTE}</Quiet>
+        // Nothing on the shelf yet: laid out like an empty folder.
+        <section className="folder-empty shelf-empty">
+          <Quiet art={<Blank />}>{NOTE}</Quiet>
           <button className="btn btn-ink" aria-haspopup="dialog" onClick={() => setAddingDeck(true)}>
             Add deck
           </button>
         </section>
       ) : (
-        <p className="shelf-note">{NOTE}</p>
+        <p className="shelf-note">
+          {NOTE}{" "}
+          {decks?.some(isSample) && (
+            <button className="link" aria-haspopup="dialog" onClick={() => setRemovingSamples(true)}>
+              Remove the sample decks
+            </button>
+          )}
+        </p>
       )}
     </main>
   );

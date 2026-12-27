@@ -140,6 +140,10 @@ html:not([data-ready]) .shelf * {
 .shelf .shelf-note {
   margin-top: 48px;
 }
+/* An empty folder has the page to itself; here the greeting and "Decks" are already above, so the scene sits close under them. */
+.folder-empty.shelf-empty {
+  margin-top: 8px;
+}
 
 .deck .band {
   min-height: 58px;

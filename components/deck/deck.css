@@ -86,7 +86,7 @@
   min-width: 3px;
   background: var(--rule);
 }
-/* The tube stands as tall as the legend beside it. */
+/* The meter stands as tall as the legend beside it. */
 .dp-progress {
   display: flex;
   gap: 28px;

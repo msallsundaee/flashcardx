@@ -1,0 +1,108 @@
+/* The first visit. The sample decks are the picture: a hand of small deck labels on the ink panel, cut off by its edge like the fan on the home page. */
+.welcome-hand {
+  display: flex;
+  justify-content: center;
+  height: 176px;
+  padding-top: 34px;
+  overflow: hidden;
+  background: var(--ink);
+  list-style: none;
+}
+.welcome-hand li {
+  flex: none;
+  /* Four still fit side by side on a narrow phone. */
+  width: clamp(78px, 23vw, 96px);
+  height: 168px;
+  margin: 0 -8px;
+  border-radius: var(--radius-s);
+  overflow: hidden;
+  background: var(--label);
+  box-shadow: 0 8px 14px rgb(0 0 0 / 0.45);
+  /* Swung from below, and the outer cards sit lower: an arc, as held in a hand. */
+  transform-origin: 50% 100%;
+  transform: translateY(calc(var(--i) * var(--i) * 5px)) rotate(calc(var(--i) * 6deg));
+  animation: welcome-deal 760ms var(--ease) calc(240ms + var(--n) * 70ms) backwards;
+}
+@keyframes welcome-deal {
+  from {
+    transform: translateY(96px) rotate(0deg);
+  }
+}
+.welcome-hand b {
+  display: block;
+  padding: 9px 9px 8px;
+  overflow: hidden;
+  color: #fff;
+  /* "Geography" still fits its band on a narrow phone. */
+  font-size: clamp(0.6875rem, 3.2vw, 0.8125rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.welcome-hand span {
+  display: block;
+  padding: 10px 10px 0;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.welcome-hand small {
+  display: block;
+  padding: 3px 10px 0;
+  color: var(--ink-2);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.welcome .dialog-body {
+  justify-items: center;
+  gap: 10px;
+  padding-top: 24px;
+  text-align: center;
+}
+.welcome h2 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.welcome p {
+  max-width: 36ch;
+  color: var(--ink-2);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.welcome .welcome-private {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: none;
+  margin-top: 6px;
+  padding: 7px 14px 7px 10px;
+  /* Still a tidy shape if a narrow phone wraps it onto two lines. */
+  border-radius: var(--radius-s);
+  background: var(--label-2);
+  font-size: 0.875rem;
+  text-align: left;
+}
+.welcome-private svg {
+  flex: none;
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.welcome .dialog-actions {
+  justify-self: stretch;
+  margin-top: 12px;
+}
+/* Two buttons side by side on a 360px phone, each on one line. */
+.welcome .btn {
+  padding: 0 12px;
+}

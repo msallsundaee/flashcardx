@@ -2,7 +2,7 @@
 
 import "./deck.css";
 import { CardForm } from "../card/card-form";
-import { Quiet, Rack, Resting, Spotless, Tube } from "../illustrations/scenes";
+import { Blank, Meter, Quiet, Resting, Spotless } from "../illustrations/scenes";
 import { Confirm } from "../ui/confirm";
 import { Dialog } from "../ui/dialog";
 import { FolderField } from "../ui/folder-field";
@@ -160,7 +160,7 @@ export default function DeckPage({ deck, folders, onBack, onOpen, onEdit, onCard
                 Study {more} more new {more === 1 ? "card" : "cards"}
               </button>
             ) : (
-              <Quiet art={last ? <Resting /> : <Rack />}>{last ? "Nothing due today. Come back tomorrow." : "No cards yet. Write the first one."}</Quiet>
+              <Quiet art={last ? <Resting /> : <Blank />}>{last ? "Nothing due today. Come back tomorrow." : "No cards yet. Write the first one."}</Quiet>
             )}
             {saved.unseen > counts.fresh && (
               <button
@@ -192,7 +192,7 @@ export default function DeckPage({ deck, folders, onBack, onOpen, onEdit, onCard
           </div>
           <div className="dp-body">
             <div className="dp-progress">
-              <Tube parts={parts} />
+              <Meter parts={parts} />
               <dl className="dp-legend">
                 {PARTS.map((p) => (
                   <div key={p.key} data-part={p.key}>

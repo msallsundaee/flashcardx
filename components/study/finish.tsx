@@ -1,13 +1,13 @@
 import "./finish.css";
 import type { ReactNode } from "react";
-import { Flask, type Layer } from "../illustrations/flask";
+import { Pile, type Layer } from "../illustrations/pile";
 
-/** The end of a session: the flask, what happened in it, and where to go next. */
+/** The end of a session: the pile, what happened in it, and where to go next. */
 export function Finish({ title, text, layers, children }: { title: string; text: string; layers: Layer[]; children: ReactNode }) {
   const total = layers.reduce((sum, l) => sum + l.n, 0);
   return (
     <section className="finish">
-      <Flask layers={layers} total={total} />
+      <Pile layers={layers} total={total} />
       <h2>{title}</h2>
       <p>{text}</p>
       {total > 0 && (
